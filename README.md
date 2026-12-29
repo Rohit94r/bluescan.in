@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dark Scan
 
-## Getting Started
+Scans a public website or IP address for security, email authentication, privacy, SEO and blog health. Every result is measured or marked as not checked.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # every value is optional
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm test`, `pnpm lint` and `pnpm build` check the project.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/lib/scanner/`: the scan engine. `index.ts` runs the stages, `score.ts` turns checks into grades, and `net.ts` and `target.ts` keep requests on the public internet.
+- `src/app/api/scan/route.ts`: streams progress and the report as one JSON object per line.
+- `src/lib/workspace.ts`: browser state. Reports are saved in local storage only.
+- `src/lib/posts.ts`: guides shown at `/blog`. Add an entry here to publish one.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+Use a host that runs Node.js, allows requests of 60 seconds, and allows outbound DNS (port 53).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Set `NEXT_PUBLIC_SITE_URL` before building.
+- Set `SCANNER_USER_AGENT` to a name with a contact URL, so site owners can reach you.
+- Set `PAGESPEED_API_KEY` for Lighthouse and `VIRUSTOTAL_API_KEY` for VirusTotal.
+- Run behind a proxy that appends the visitor's address to `X-Forwarded-For`. The rate limit uses the last entry, and counts separately in each server instance.
+- Check the terms of each data source before commercial use, Shodan InternetDB and VirusTotal's public API in particular.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Hostinger (Business plan)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. In hPanel open Websites, Create site, Web App, and pick the domain.
+2. Choose Upload your files and select the zip.
+3. In Build settings use the Next.js preset, Node 24.x and pnpm.
+4. Under Environment variables drop in the `.env` file. Do not add `NODE_ENV`.
+5. Deploy. After changing `NEXT_PUBLIC_SITE_URL`, redeploy, because it is fixed at build time.
